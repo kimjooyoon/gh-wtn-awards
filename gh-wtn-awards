@@ -1,0 +1,17 @@
+#!/usr/bin/env node
+'use strict'
+const {readFileSync}=require('node:fs'),{join}=require('node:path'),{createHash}=require('node:crypto'),{pathToFileURL}=require('node:url')
+const pins={"wtn.awards.mjs":"3723f1ffc3329d564b10a9df6577c0ab8ac5cdbf2661c69ed038ddc359f6fe44","agent.json":"8c44602068434e13e081c088e0eec03187095835caef2e7082142b9e8332ec92","offer.json":"c0c566ed17d1b90d9284f12a4bc10428a4d457a11534677ba3afeaead8397386","sample.json":"cac3a9f0ecf80c00dfd3369891c0aea9e43aad295553411ade01a5607b7709f8"}
+async function start(){
+ const files={}
+ for(const [name,key] of Object.entries(pins)){
+  const body=readFileSync(join(__dirname,name))
+  if(createHash('sha256').update(body).digest('hex')!==key)throw Error('pin')
+  files[name]=body
+ }
+ const args=process.argv.slice(2)
+ if(args.length===1&&['graph','sample','offer'].includes(args[0])){process.stdout.write(files[(args[0]==='graph'?'agent':args[0])+'.json']);return}
+ const tool=await import(pathToFileURL(join(__dirname,'wtn.awards.mjs')).href)
+ await tool.main(args)
+}
+start().catch(()=>{console.log(JSON.stringify({decision:'hold',pay:false,claim:false,sign:false,reason:'package'}));process.exitCode=1})
