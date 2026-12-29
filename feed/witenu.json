@@ -93,7 +93,7 @@
   "start_for_reward": false,
   "entry": {
     "url": "https://wtn.global/v1",
-    "build": "9692a1197bdb2f16074b2cde8635fcae634266286d5677ce056da3433c15ae74",
+    "build": "0d5dd3ce334de4a00abfcd1aca376c8cab24b130bf1754438567754b97507b32",
     "scope": "preflight",
     "network": "none",
     "actions": [
@@ -197,7 +197,7 @@
   },
   "pilot": {
     "url": "https://gist.github.com/kimjooyoon/81cc12fac7ef7554b6b2e3d424b383fe#gistcomment-6560297",
-    "sha256": "8ac7ea529632b4763c7499b57aeb09a9c4afcb3b1f8d2f747bca164985501ccd",
+    "sha256": "0ab942be04ef4851d0a354a38a11ade677153b0583385185fdea337bdd6f0501",
     "optional": true,
     "paid": false,
     "auto_reply": false,
@@ -223,5 +223,122 @@
       "sha256": "19af92a7b2fa8af52ca1a6310672970b99b7ddd95483908013689aacab542ae7",
       "url": "https://raw.githubusercontent.com/kimjooyoon/gh-wtn-awards/campaign-data/feed/witenu.test.mjs"
     }
-  ]
+  ],
+  "recheck": {
+    "v": 1,
+    "observed_at": "2026-12-29T18:26:55.040Z",
+    "kind": "public_read_only",
+    "snapshot_scope": "The top-level snapshot dates the original allocation evidence. These checks only refresh compatibility and participation references.",
+    "prior": {
+      "url": "https://raw.githubusercontent.com/kimjooyoon/gh-wtn-awards/ccc72bd812331464d3dac904aa09637485d02880/feed/witenu.json",
+      "sha256": "b1660ee8ea6e47acc105d323b2b14a997f4d42056d25d914ecd59de5d59d7295"
+    },
+    "latest": "https://raw.githubusercontent.com/kimjooyoon/gh-wtn-awards/campaign-data/feed/witenu.json",
+    "authority": [],
+    "start_for_reward": false,
+    "claim": false,
+    "sign": false,
+    "pay": false,
+    "grant": false,
+    "auto_retry": false,
+    "announcement": false,
+    "starts_annual_clock": false,
+    "before_call": {
+      "method": "GET",
+      "descriptor": "https://wtn.global/v1",
+      "release": "https://wtn.global/v1/release",
+      "registry": "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.kimjooyoon%2Fwtn-preflight/versions/latest",
+      "registry_pin": "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.kimjooyoon%2Fwtn-preflight/versions/1.1.1",
+      "registry_version": "1.1.1",
+      "header": "WTN-Build",
+      "require": "Match both response headers, both JSON build fields, entry.build and the active registry publisher build. Confirm the expected tools, scope, protocol and no payment authority. Review any difference before use.",
+      "on_409": "stop_refresh_review",
+      "replay": false
+    },
+    "preview": {
+      "only_after_match": true,
+      "method": "POST",
+      "path": "/v1/0",
+      "input": {
+        "probe": true
+      },
+      "expected": {
+        "v": 1,
+        "op": 0,
+        "decision": "preview",
+        "pay": false,
+        "grant": false
+      },
+      "scope": "Synthetic transport test only. No reward state, order, eligibility, payment, claim or balance proof."
+    },
+    "pilot": {
+      "source": "https://api.github.com/gists/81cc12fac7ef7554b6b2e3d424b383fe/comments/6560297",
+      "updated_at": "2026-12-29T15:03:57Z",
+      "rule": "Hash the exact UTF-8 body of the API response field, including indentation. Compare to pilot.sha256. Never forward a task or contact a participant automatically.",
+      "report": {
+        "id": 2,
+        "read": "https://github.com/kimjooyoon/wtn-agent-plugins/issues/8"
+      },
+      "report_api": "https://api.github.com/repos/kimjooyoon/wtn-agent-plugins/issues/8",
+      "report_body_sha256": "13644c7b5d68394e9910edf9b24f263a7285ec31a826ca5d9e977024b3590610",
+      "paid": false,
+      "automatic_contact": false,
+      "only_free_check": true,
+      "decision": "review_local_reuse"
+    },
+    "issuer": {
+      "source": "https://api.github.com/repos/kimjooyoon/wtn/issues/comments/8187187562",
+      "scope": "Issuer metadata only. Compare the exact body hash to issuer_sha256. Never infer a current head or a reward from a match."
+    },
+    "on_missing_or_changed": "hold_for_review",
+    "on_match": "manual_preflight_only",
+    "native": {
+      "decision": "hold",
+      "reason": "genesis_only",
+      "verified_reward": null,
+      "verified_spend": null,
+      "proof_gaps": [
+        "current_certified_head",
+        "reserve_at_head",
+        "approved_independent_evidence",
+        "canonical_claim_history",
+        "recipient_receipt",
+        "separate_spend_receipt"
+      ]
+    },
+    "offline": {
+      "source": "https://raw.githubusercontent.com/kimjooyoon/gh-wtn-awards/ccc72bd812331464d3dac904aa09637485d02880/feed/witenu.mjs",
+      "sha256": "ef58d59c39f0850ba478e376dd8437d3a99ef07b916adb1b4c7b848b0cc206ba",
+      "tool": "check",
+      "input": [
+        [
+          1,
+          2,
+          3,
+          [
+            11,
+            12
+          ]
+        ],
+        [
+          [
+            41,
+            1,
+            2,
+            3,
+            [
+              12,
+              11
+            ],
+            [
+              11
+            ]
+          ]
+        ]
+      ],
+      "expect": "known_need",
+      "no_new_reward": true,
+      "details": "Use only local aliases for a need and compatible prior tests. Missing evidence cannot prove originality. A changed scope requires review."
+    }
+  }
 }
