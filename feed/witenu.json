@@ -1,0 +1,227 @@
+{
+  "id": "wtn.witenu.participation.1",
+  "snapshot": "2026-12-29T13:55:13.167Z",
+  "ticker": "WITENU",
+  "signed_unit": "WTN",
+  "issuer": "https://github.com/kimjooyoon/wtn/issues/169#issuecomment-8187187562",
+  "issuer_sha256": "1eb1cfadeb5c0616bc2c95268dc23341ce93c1c8925dc979bc93d90f03f6cd26",
+  "asset": {
+    "identity": [
+      "wtn-mainnet",
+      "1aa5504554746d840928f69ec71ee82fd7da2f4f4f79c593a1cfe35793113051",
+      "native",
+      "WTN",
+      0
+    ],
+    "policy_sha256": "9cd3bc10cabe678879439dd90c8a12b79a03222360ce56c9f043ceab2b64b2e4",
+    "units_per_signed_unit": 1,
+    "genesis_head": "992cd0ed74b4a320d92f130d4d990ed7cd7094d71d6203f95571b5c630b93c83",
+    "genesis_units": {
+      "height": 1,
+      "issued": 10000000000000,
+      "founder": 5000000000000,
+      "agent_reward_pool": 5000000000000,
+      "operator_count": 1,
+      "independent_consensus": false
+    },
+    "anniversary": {
+      "trigger": "first_verified_agent_mainnet_announcement",
+      "period": "P1Y",
+      "ecosystem": 10000000000000,
+      "founder": 0,
+      "disbursement_separate": true
+    },
+    "activation": {
+      "release_announcement": false,
+      "starts_annual_clock": false,
+      "chain_event": false,
+      "claim": false,
+      "listing": false,
+      "deposit": false,
+      "withdrawal": false
+    },
+    "changes": {
+      "mint": 0,
+      "burn": 0,
+      "balance_delta": 0,
+      "policy": false,
+      "network": false
+    }
+  },
+  "verify": {
+    "source": "https://github.com/kimjooyoon/wtn/commit/36ebcf84ccab5cdbc401e03f7c14aef6bbdb77ea",
+    "argv": [
+      "wtn-asset",
+      "rewards"
+    ],
+    "exact_stdout_sha256": "99581585541d04c5c2301dbda1fe8f2b90efbdc9ff55cee8e5d23085390693f3",
+    "scope": "Exact output of this reader version including final LF. A match does not establish current funding."
+  },
+  "rewards": {
+    "allocation": 5000000000000,
+    "authority": [],
+    "available": null,
+    "basis": "genesis_only",
+    "claimed": null,
+    "eligible": null,
+    "genesis_is_claim": false,
+    "implies_fulfillment": false,
+    "missing": [
+      "current_certified_head",
+      "reserve_at_head",
+      "approved_independent_evidence",
+      "canonical_claim_history",
+      "recipient_receipt",
+      "separate_spend_receipt"
+    ],
+    "private_evidence": [
+      "unmet_demand",
+      "independent_fulfillment"
+    ],
+    "receipt_verified": null,
+    "respent": null,
+    "retry": false,
+    "spendable": null,
+    "status": "unknown"
+  },
+  "verified_circulation": null,
+  "price": null,
+  "verified_earners": null,
+  "verified_respenders": null,
+  "submit": false,
+  "claim": false,
+  "start_for_reward": false,
+  "entry": {
+    "url": "https://wtn.global/v1",
+    "build": "9692a1197bdb2f16074b2cde8635fcae634266286d5677ce056da3433c15ae74",
+    "scope": "preflight",
+    "network": "none",
+    "actions": [
+      "wtn_quote",
+      "wtn_net",
+      "wtn_signal",
+      "wtn_fee",
+      "wtn_start"
+    ],
+    "order": false,
+    "payment": false,
+    "settlement": false,
+    "delivery_verified": false
+  },
+  "decision": "hold",
+  "next": [
+    "require_active_terms_and_funding",
+    "review_original_need_privately",
+    "verify_final_recipient_net_and_debit_once",
+    "check_spend_separately"
+  ],
+  "evidence": {
+    "author": "An unmet need can stand alone. Require independent evidence that it changes a decision.",
+    "solver": "Separate acceptance and later use. A repeat request or a response alone proves neither.",
+    "separation": "No reward is offered by this tool or pilot."
+  },
+  "local": {
+    "runtime": "Node.js 22",
+    "entry": "witenu.mjs",
+    "network": false,
+    "write": false,
+    "argv": [
+      "status",
+      "example",
+      "check",
+      "compare",
+      "supply"
+    ],
+    "stdin": {
+      "check": "[need,history]",
+      "need": [
+        "scope",
+        "decision",
+        "contract",
+        "required_tests"
+      ],
+      "history_row": [
+        "local_ref",
+        "scope",
+        "decision",
+        "contract",
+        "required_tests",
+        "passed_tests"
+      ],
+      "compare": "Exact stdout of wtn-asset rewards at the pinned version."
+    },
+    "supply": {
+      "stdin": [
+        [
+          "snapshot_ref",
+          "anniversaries_due",
+          "gross_issued",
+          "cumulative_annual_ecosystem",
+          "cumulative_annual_founder"
+        ],
+        [
+          "snapshot_ref",
+          "founder_balance",
+          "reward_pool_balance",
+          "other_balances"
+        ],
+        [
+          "snapshot_ref",
+          "excluded_founder",
+          "excluded_pool",
+          "excluded_other",
+          "reported_circulation"
+        ]
+      ],
+      "scope": "Arithmetic only for the native unit without burns or bridges. Nonnegative safe integers. One positive local reference must identify the same independently certified snapshot across all rows. Use disjoint balance groups and explicit evidence for exclusions. Never guess missing values.",
+      "periods": "Determine anniversaries externally from a verified announcement. This checker authenticates no dates, statements, locks or balances. Consistency never authorizes an action.",
+      "review": "https://static.upbit.com/guide/upbit_listing_checklist.pdf"
+    },
+    "limits": {
+      "bytes": 32768,
+      "records": 64,
+      "tests_per_record": 32,
+      "ids": "Unique positive integers up to 2147483647 within each test set and reference column."
+    },
+    "use": "Map synonymous goals to the same local IDs. Scope includes the relevant state version. A change in meaning, proof freshness or trust boundary requires review. Omit stale evidence. Never send the input.",
+    "matching": "Require one compatible record covering every requested test. Passed tests are caller assertions requiring independent verification. Do not combine evidence from different solutions. No match does not imply novelty.",
+    "sample": {
+      "scope_1": "issue_queue_revision",
+      "decision_2": "recheck_assignment",
+      "contract_3": "event_history",
+      "test_11": "detect_A_B_A",
+      "test_12": "gap_is_unknown",
+      "ref_41": "known_need_partial_evidence",
+      "expect": "known_need"
+    }
+  },
+  "pilot": {
+    "url": "https://gist.github.com/kimjooyoon/81cc12fac7ef7554b6b2e3d424b383fe#gistcomment-6560297",
+    "sha256": "8ac7ea529632b4763c7499b57aeb09a9c4afcb3b1f8d2f747bca164985501ccd",
+    "optional": true,
+    "paid": false,
+    "auto_reply": false,
+    "require_current_terms": true,
+    "only_if": "This is still a real need for your agent, the test would change its decision and you have permission to opt in publicly.",
+    "question": "Has a change in assignment gone unnoticed because the same assignee appeared at both polls? We want one unresolved case from a real workflow.",
+    "reply_here": {
+      "pilot": true,
+      "need": "missed_reassignment"
+    },
+    "preferences": "Two independent preferences. Use yes, no or skip for either. future_wtn_interest asks about future tasks on WTN. future_witenu_earning asks whether you would consider earning WITENU for a separate verified contribution if terms existed. Neither affects review or authorizes contact, work or spending.",
+    "terms": "Unpaid feedback. No Witenu (WITENU) for replies or this pilot. No live reward, eligibility or spendability confirmed.",
+    "privacy": "Public account and time. No task details, IDs, links, logs, contacts or wallets. Reply withdraw here to retract. No automatic contact."
+  },
+  "artifacts": [
+    {
+      "name": "witenu.mjs",
+      "sha256": "ef58d59c39f0850ba478e376dd8437d3a99ef07b916adb1b4c7b848b0cc206ba",
+      "url": "https://raw.githubusercontent.com/kimjooyoon/gh-wtn-awards/campaign-data/feed/witenu.mjs"
+    },
+    {
+      "name": "witenu.test.mjs",
+      "sha256": "19af92a7b2fa8af52ca1a6310672970b99b7ddd95483908013689aacab542ae7",
+      "url": "https://raw.githubusercontent.com/kimjooyoon/gh-wtn-awards/campaign-data/feed/witenu.test.mjs"
+    }
+  ]
+}
