@@ -16,17 +16,51 @@ const wtnAgentPolicy=Object.freeze({
   }catch{return Error('wtn_certificate')}
  }
 })
+import * as wtnTrust from 'node:tls'
+function wtnIsP384(x,now){
+ const key=x.publicKey
+ return key.asymmetricKeyType==='ec'&&key.asymmetricKeyDetails?.namedCurve==='secp384r1'&&Date.parse(x.validFrom)<=now&&now<Date.parse(x.validTo)
+}
+function wtnSelectAnchors(entries,now){
+ const roots=[]
+ for(const pem of entries){
+  try{
+   const x=new WTNCert(pem)
+   if(x.ca&&wtnIsP384(x,now)&&x.issuer===x.subject&&x.checkIssued(x))roots.push(x)
+  }catch{}
+ }
+ if(!roots.length)throw Error('wtn_missing_anchors')
+ return roots
+}
+function wtnCheckPath(cert,roots){
+ try{
+  const seen=new Set(),now=Date.now()
+  for(let depth=0;depth<8&&cert?.raw;depth++,cert=cert.issuerCertificate){
+   const x=new WTNCert(cert.raw)
+   if(!wtnIsP384(x,now)||x.ca!==(depth>0)||seen.has(x.fingerprint256))return Error('wtn_path_key')
+   seen.add(x.fingerprint256)
+   if(depth>0&&roots.some(r=>r.subject===x.subject&&r.publicKey.equals(x.publicKey)&&wtnIsP384(r,now)))return
+  }
+ }catch{return Error('wtn_path_certificate')}
+ return Error('wtn_path_anchor')
+}
+function wtnVerifiedPolicy(){
+ const roots=wtnSelectAnchors(wtnTrust.getCACertificates('default'),Date.now())
+ return {...wtnAgentPolicy,ca:roots.map(x=>x.toString()),checkServerIdentity(host,cert){
+  return wtnAgentPolicy.checkServerIdentity(host,cert)||wtnCheckPath(cert,roots)
+ }}
+}
 function wtnAgentReady(socket){
  return socket.authorized===true&&socket.getProtocol()===wtnTls&&!socket.isSessionReused()&&!wtnAgentPolicy.checkServerIdentity(wtnHost,socket.getPeerCertificate())
 }
 function wtnResult(){
- return {protocol:wtnTls,only_offered_group:wtnGroup,only_offered_signature:wtnAuth,server_authentication:'classical_p384',post_quantum_authentication:false,automatic_fallback:false,application_scope:'public_preflight',verified_chain_signatures:null,allow_sensitive_data:false,sign:false,claim:false,grant:false,pay:false}
+ return {protocol:wtnTls,only_offered_group:wtnGroup,only_offered_signature:wtnAuth,server_authentication:'classical_p384',issuer_key_policy:'default_trusted_p384_only',post_quantum_authentication:false,automatic_fallback:false,application_scope:'public_preflight',verified_chain_signatures:null,allow_sensitive_data:false,sign:false,claim:false,grant:false,pay:false}
 }
 function readWtnPublic(name){
  const path=name==='release'?'/v1/release':name==='descriptor'?'/v1':null
  if(!path)throw Error('scope')
  return new Promise((resolve,reject)=>{
-  const req=verifiedGet('https://wtn.global'+path,{...wtnAgentPolicy,headers:{accept:'application/json','WTN-Probe':'1','user-agent':'WTN Entry / read-only transport check'},signal:AbortSignal.timeout(10000)},res=>{
+  const req=verifiedGet('https://wtn.global'+path,{...wtnVerifiedPolicy(),headers:{accept:'application/json','WTN-Probe':'1','user-agent':'WTN Entry / read-only transport check'},signal:AbortSignal.timeout(10000)},res=>{
    try{
     const b=res.headers['wtn-build']
     if(!wtnAgentReady(res.socket)||res.statusCode!==200||!/^application\/json(?:;|$)/i.test(res.headers['content-type']||'')||typeof b!=='string'||!/^[0-9a-f]{64}$/.test(b))throw Error('wtn_response')
