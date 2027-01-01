@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 import {realpathSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
+import {request} from 'node:https'
+import {Readable} from 'node:stream'
 const api='https://api.taskmarket.dev/api/tasks/',rpc='https://mainnet.base.org'
 const market='0xddc6cc3e4d11c1f3527b867c7dad4ed9869c33f7',usdc='0x833589fcd6edb6e08f4c7c32d4f71b54bda02913'
 const paid='0x0c01e82f21f6dc480e3553e62cba7e6511685aa15d312f971ea64663bef07ecb'
@@ -78,8 +80,56 @@ async function bounded(stream,limit){
  for await(const b of stream){size+=b.byteLength;need(size<=limit,'limit');parts.push(b)}
  return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(parts)))
 }
+const base='https://api.taskmarket.dev/api/tasks'
+export const feeds=Object.freeze([
+  base+'?chainId=8453&status=open&mode=bounty&limit=100',
+  base+'?chainId=8453&mode=campaign&limit=100&status=ALL'
+])
+function readPayload(body){
+ const {jsonrpc,id:seq,method,params:p}=body
+ need(jsonrpc==='2.0'&&seq===1&&Array.isArray(p),'source')
+ const chain=method==='eth_chainId'&&p.length===0
+ const receipt=method==='eth_getTransactionReceipt'&&p.length===1&&id(p[0])
+ const block=method==='eth_getBlockByNumber'&&p.length===2&&p[1]===false&&(p[0]==='finalized'||qty(p[0])>0n)
+ need(chain||receipt||block,'source')
+ return JSON.stringify({jsonrpc,id:seq,method,params:p})
+}
+function connect(path,body,signal,version){
+ const u=new URL(path),payload=body===undefined?undefined:readPayload(body)
+ const target=payload===undefined?feeds.includes(path)||(path.startsWith(api)&&id(path.slice(api.length))):path===rpc
+ need(target,'source')
+ const headers={accept:'application/json','user-agent':'WTN-Awards/'+version}
+ if(payload!==undefined){
+  headers['content-type']='application/json'
+  headers['content-length']=Buffer.byteLength(payload)
+ }
+ const policy={agent:false,servername:u.hostname,rejectUnauthorized:true,minVersion:'TLSv1.3',maxVersion:'TLSv1.3',ecdhCurve:'X25519MLKEM768'}
+ return new Promise((resolve,reject)=>{
+  let peer
+  const req=request(u,{...policy,signal,headers,method:payload===undefined?'GET':'POST'},res=>{
+   if(!peer||req.socket!==peer||res.socket!==peer){res.destroy();reject(Error('source'));return}
+   const status=res.statusCode
+   resolve({status,ok:status>=200&&status<300,headers:new Headers(res.headers),body:Readable.toWeb(res)})
+  })
+  req.once('error',reject)
+  req.once('close',()=>{if(!peer)reject(Error('source'))})
+  req.once('socket',socket=>socket.once('secureConnect',()=>{
+   try{
+    if(req.destroyed||signal.aborted||socket.destroyed||!socket.writable||req.socket!==socket||
+     socket.authorized!==true||socket.authorizationError||socket.isSessionReused()||
+     socket.servername!==policy.servername||socket.getProtocol()!==policy.minVersion)throw Error('source')
+    peer=socket
+    req.end(payload)
+   }catch{req.destroy(Error('source'))}
+  }))
+ })
+}
+export function publicFeed(url,{signal}){
+ need(feeds.includes(url),'source')
+ return connect(url,undefined,signal,'1.1')
+}
 async function json(path,body){
- const r=await fetch(path,{method:body?'POST':'GET',headers:{accept:'application/json','user-agent':'WTN-Awards/1.0',...body?{'content-type':'application/json'}:{}},credentials:'omit',redirect:'error',signal:AbortSignal.timeout(16000),...body?{body:JSON.stringify(body)}:{}})
+ const r=await connect(path,body,AbortSignal.timeout(16000),'1.0')
  if(!r.ok||!r.headers.get('content-type')?.toLowerCase().startsWith('application/json')){
   await r.body?.cancel()
   throw new Hold(r.status===429?'rate_limit':'source')

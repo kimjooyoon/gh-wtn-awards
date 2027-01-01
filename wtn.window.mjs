@@ -1,9 +1,6 @@
 import assert from 'node:assert/strict'
-const base='https://api.taskmarket.dev/api/tasks'
-export const feeds=[
-  base+'?chainId=8453&status=open&mode=bounty&limit=100',
-  base+'?chainId=8453&mode=campaign&limit=100&status=ALL'
-]
+import {feeds,publicFeed} from './wtn.awards.mjs'
+export {feeds}
 const boundary={v:1,chain:8453,token:'USDC',decimals:6,claim:false,sign:false,pay:false,submit:false,start:false,eligibility:null,submission_cost:null,expected_income:null}
 function requireValue(x,reason){if(!x)throw new Error(reason)}
 const fail=reason=>({...boundary,decision:'hold',reason,review:null})
@@ -62,7 +59,7 @@ async function page(url,send){
   for await(const part of r.body){n+=part.length;requireValue(n<=4000000,'limit');b.push(part)}
   return {date,body:JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(b)))}
 }
-export async function windowCheck(args,send=fetch){
+export async function windowCheck(args,send=publicFeed){
   try{
     requireValue(Array.isArray(args)&&args.length<=1,'args')
     const limit=args.length?args[0]:'0'

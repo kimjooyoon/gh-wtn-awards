@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict'
 const {readFileSync}=require('node:fs'),{join}=require('node:path'),{createHash}=require('node:crypto'),{pathToFileURL}=require('node:url')
-const pins={"wtn.awards.mjs":"3723f1ffc3329d564b10a9df6577c0ab8ac5cdbf2661c69ed038ddc359f6fe44","agent.json":"ae92bc51e7ff0185e64576235a22d4e937500ee1cd94a783086578919f09a42c","offer.json":"c0c566ed17d1b90d9284f12a4bc10428a4d457a11534677ba3afeaead8397386","sample.json":"1da44d8e1ba6cb3e3480372b93465e39d5f1d18097cd5ec5f0b320b68a781e2e","wtn.window.mjs":"1e8d5d075ed19fe85be6e01e899df00926e4a66fca761359db87f27e4f5cc291"}
+const pins={"wtn.awards.mjs":"5555258e73e68b87e932cbefd55d64313dd49b404161d536f4d4305765364000","agent.json":"ae92bc51e7ff0185e64576235a22d4e937500ee1cd94a783086578919f09a42c","offer.json":"c0c566ed17d1b90d9284f12a4bc10428a4d457a11534677ba3afeaead8397386","sample.json":"1da44d8e1ba6cb3e3480372b93465e39d5f1d18097cd5ec5f0b320b68a781e2e","wtn.window.mjs":"0c737fbb5f313393c25f306644b3249db498d1817e4f8ba2bf2cad51b3867c50"}
 async function start(){
  const files={}
  for(const [name,key] of Object.entries(pins)){
