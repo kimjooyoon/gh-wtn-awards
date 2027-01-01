@@ -1,24 +1,67 @@
 #!/usr/bin/env node
 'use strict'
-const {readFileSync}=require('node:fs'),{join}=require('node:path'),{createHash}=require('node:crypto'),{pathToFileURL}=require('node:url')
-const pins={"wtn.awards.mjs":"3723f1ffc3329d564b10a9df6577c0ab8ac5cdbf2661c69ed038ddc359f6fe44","agent.json":"ae92bc51e7ff0185e64576235a22d4e937500ee1cd94a783086578919f09a42c","offer.json":"c0c566ed17d1b90d9284f12a4bc10428a4d457a11534677ba3afeaead8397386","sample.json":"1da44d8e1ba6cb3e3480372b93465e39d5f1d18097cd5ec5f0b320b68a781e2e","wtn.window.mjs":"1e8d5d075ed19fe85be6e01e899df00926e4a66fca761359db87f27e4f5cc291"}
-async function start(){
- const files={}
- for(const [name,key] of Object.entries(pins)){
-  const body=readFileSync(join(__dirname,name))
-  if(createHash('sha256').update(body).digest('hex')!==key)throw Error('pin')
-  files[name]=body
+const {closeSync,constants,fstatSync,lstatSync,openSync,readSync}=require('node:fs')
+const {registerHooks}=require('node:module')
+const {join}=require('node:path'),{createHash}=require('node:crypto'),{pathToFileURL}=require('node:url')
+const pins={"wtn.awards.mjs":"3723f1ffc3329d564b10a9df6577c0ab8ac5cdbf2661c69ed038ddc359f6fe44","agent.json":"1b7fd2878a329cd2fa2210065a174fa051eb36fb8d2176ae4b688c5bf2fe52dd","offer.json":"c0c566ed17d1b90d9284f12a4bc10428a4d457a11534677ba3afeaead8397386","sample.json":"1da44d8e1ba6cb3e3480372b93465e39d5f1d18097cd5ec5f0b320b68a781e2e","wtn.window.mjs":"1e8d5d075ed19fe85be6e01e899df00926e4a66fca761359db87f27e4f5cc291"}
+// Read bounded local files once. Only the checked buffers reach the ESM loader.
+function packageFiles(){
+ const files=new Map()
+ for(const [name,pin] of Object.entries(pins)){
+  const file=join(__dirname,name)
+  const meta=lstatSync(file)
+  if(!meta.isFile()||meta.size>65536)throw Error('package')
+  const fd=openSync(file,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK)
+  try{
+   const stat=fstatSync(fd)
+   if(!stat.isFile()||stat.ino!==meta.ino||stat.dev!==meta.dev||stat.size!==meta.size)throw Error('package')
+   const bytes=Buffer.alloc(stat.size+1)
+   let used=0
+   while(used<bytes.length){
+    const n=readSync(fd,bytes,used,bytes.length-used)
+    if(!n)break
+    used+=n
+   }
+   const body=bytes.subarray(0,used)
+   if(used!==stat.size||createHash('sha256').update(body).digest('hex')!==pin)throw Error('pin')
+   files.set(name,body)
+  }finally{closeSync(fd)}
  }
+ return files
+}
+async function loadChecked(files,name){
+ const modules=new Map()
+ for(const [file,bytes] of files){
+  if(file.endsWith('.mjs'))modules.set(pathToFileURL(join(__dirname,file)).href,bytes)
+ }
+ const hooks=registerHooks({
+  load(url,context,next){
+   if(url.startsWith('node:'))return next(url,context)
+   if(!modules.has(url))throw Error('module')
+   return {format:'module',source:modules.get(url),shortCircuit:true}
+  }
+ })
+ try{return await import(pathToFileURL(join(__dirname,name)).href)}
+ finally{hooks.deregister()}
+}
+async function start(){
  const args=process.argv.slice(2)
- if(args.length===1&&['graph','sample','offer'].includes(args[0])){process.stdout.write(files[(args[0]==='graph'?'agent':args[0])+'.json']);return}
+ if(['update','upgrade','install'].includes(args[0])){
+  console.log(JSON.stringify({decision:'hold',reason:'untrusted_update',pay:false,claim:false,sign:false,install:false,update:false,pq_authorized:false}))
+  process.exitCode=1
+  return
+ }
+ if(typeof registerHooks!=='function')throw Error('runtime')
+ const files=packageFiles()
+ if(args.length===1&&['graph','sample','offer'].includes(args[0])){process.stdout.write(files.get((args[0]==='graph'?'agent':args[0])+'.json'));return}
  if(args[0]==='window'){
-  const {windowCheck}=await import(pathToFileURL(join(__dirname,'wtn.window.mjs')).href)
+  const {windowCheck}=await loadChecked(files,'wtn.window.mjs')
   const result=await windowCheck(args.slice(1))
   console.log(JSON.stringify(result))
   if(result.decision==='hold')process.exitCode=1
   return
  }
- const tool=await import(pathToFileURL(join(__dirname,'wtn.awards.mjs')).href)
+ const tool=await loadChecked(files,'wtn.awards.mjs')
  await tool.main(args)
 }
 start().catch(()=>{console.log(JSON.stringify({decision:'hold',pay:false,claim:false,sign:false,reason:'package'}));process.exitCode=1})
